@@ -1174,6 +1174,12 @@ export class AgentFS implements FileSystem {
     }
   }
 
+  async exists(path: string): Promise<boolean> {
+    const normalizedPath = this.normalizePath(path);
+    const ino = await this.resolvePath(normalizedPath);
+    return ino !== null;
+  }
+
   async statfs(): Promise<FilesystemStats> {
     const inodeStmt = this.db.prepare('SELECT COUNT(*) as count FROM fs_inode');
     const inodeRow = await inodeStmt.get() as { count: number };
