@@ -414,6 +414,47 @@ describe("Filesystem Integration Tests", () => {
     });
   });
 
+  describe("exists() Operations", () => {
+    it("should return true when a file exists", async () => {
+      await fs.writeFile("/exists.txt", "content");
+      await expect(fs.exists("/exists.txt")).resolves.toBe(true);
+    });
+
+    it("should return true when a directory exists", async () => {
+      await fs.mkdir("/existsdir");
+      await expect(fs.exists("/existsdir")).resolves.toBe(true);
+    });
+
+    it("should return true for the root directory", async () => {
+      await expect(fs.exists("/")).resolves.toBe(true);
+    });
+
+    it("should return true for a symlink", async () => {
+      await fs.symlink("/nowhere", "/link");
+      await expect(fs.exists("/link")).resolves.toBe(true);
+    });
+
+    it("should return false when path does not exist", async () => {
+      await expect(fs.exists("/does-not-exist")).resolves.toBe(false);
+    });
+
+    it("should return false for a nested path that does not exist", async () => {
+      await fs.mkdir("/parent");
+      await expect(fs.exists("/parent/does-not-exist")).resolves.toBe(false);
+    });
+
+    it("should return false for a path under a regular file", async () => {
+      await fs.writeFile("/exists.txt", "content");
+      await expect(fs.exists("/exists.txt/child")).resolves.toBe(false);
+    });
+
+    it("should return false after a file is unlinked", async () => {
+      await fs.writeFile("/gone.txt", "content");
+      await fs.unlink("/gone.txt");
+      await expect(fs.exists("/gone.txt")).resolves.toBe(false);
+    });
+  });
+
   describe("Path Handling", () => {
     it("should handle paths with trailing slashes", async () => {
       await fs.writeFile("/dir/file.txt", "content");

@@ -221,6 +221,12 @@ export interface FileSystem {
   access(path: string): Promise<void>;
 
   /**
+   * Test whether a path exists.
+   * @returns `true` if the path exists, `false` otherwise
+   */
+  exists(path: string): Promise<boolean>;
+
+  /**
    * Get filesystem statistics.
    */
   statfs(): Promise<FilesystemStats>;

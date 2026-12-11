@@ -138,6 +138,21 @@ describe("Filesystem Integration Tests", () => {
     });
   });
 
+  describe("exists() Operations", () => {
+    it("should return true when a file or directory exists", async () => {
+      await fs.writeFile("/exists.txt", "content");
+      await fs.mkdir("/existsdir");
+      await expect(fs.exists("/exists.txt")).resolves.toBe(true);
+      await expect(fs.exists("/existsdir")).resolves.toBe(true);
+      await expect(fs.exists("/")).resolves.toBe(true);
+    });
+
+    it("should return false when path does not exist", async () => {
+      await expect(fs.exists("/does-not-exist")).resolves.toBe(false);
+      await expect(fs.exists("/parent/does-not-exist")).resolves.toBe(false);
+    });
+  });
+
   describe("File Delete Operations", () => {
     it("should delete an existing file", async () => {
       await fs.writeFile("/delete-me.txt", "content");
